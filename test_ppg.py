@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import pytest
+from streamlit.testing.v1 import AppTest
 
 import ppg
 import video
@@ -125,3 +126,29 @@ def test_bad_signal_has_a_quality_but_no_other_feature():
     features = make([], 30, noise=1).features()
     assert features.pop("signal quality (%)") < 70
     assert set(features.values()) == {None}
+
+
+def test_dashboard_shows_the_example():
+    app = AppTest.from_file("app.py", default_timeout=60).run()
+    assert not app.exception
+    assert 65 <= float(app.metric[0].value.split()[0]) <= 80
+
+
+def test_dashboard_reads_an_uploaded_video(tmp_path):
+    path = tmp_path / "pulse.avi"
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"MJPG"), 30, (64, 48))
+    for i in range(360):
+        red = 180 + 10 * np.sin(2 * np.pi * 1.5 * i / 30)  # 90 per minute, the example has 72
+        writer.write(np.full((48, 64, 3), (10, 0, red), np.uint8))
+    writer.release()
+    app = AppTest.from_file("app.py", default_timeout=60).run()
+    app.file_uploader[0].set_value(("pulse.avi", path.read_bytes(), "video/avi")).run()
+    assert not app.exception
+    assert abs(float(app.metric[0].value.split()[0]) - 90) < 2
+
+
+def test_dashboard_shows_only_an_error_for_a_damaged_upload():
+    app = AppTest.from_file("app.py", default_timeout=60).run()
+    app.file_uploader[0].set_value(("broken.mp4", b"not a video", "video/mp4")).run()
+    assert "cannot be read" in app.error[0].value
+    assert not app.metric and not app.exception

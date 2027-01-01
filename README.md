@@ -4,6 +4,10 @@ Put a finger on the phone camera with the flash on and record a video. This proj
 
 This is a signal processing project, not a medical device.
 
+![Dashboard with a recording in which I press and then move the finger](figures/dashboard.png)
+
+In this recording I press harder from 12 to 32 s and move the finger from 33 to 48 s. Blue points are the peaks, green points the low points. The grey part has no answer because the signal is too disturbed.
+
 ## Main result
 
 I compared the heart rate with pulse oximeters in two open data sets, in parts of 10 seconds:
@@ -29,7 +33,7 @@ Red is the raw signal, blue the filtered one. In the second recording I disturbe
 4. **Quality:** a pulse must look like the pulses around it. A gap between two beats must be similar to the gaps around it, so a missed beat is not counted.
 5. **Heart rate:** two methods, the typical gap between the beats and the strongest frequency. There is an answer only if they differ by 5 bpm or less and at least half of the 10 seconds is good.
 
-The program also gives the pulse height, rise time and width. They depend on how hard the finger presses: in one of my recordings, pressing makes the pulses almost 4 times higher while the heart rate stays the same. So they describe the signal, not the health of a person.
+The dashboard also shows the pulse height, rise time and width. They depend on how hard the finger presses: in the recording above, pressing makes the pulses almost 4 times higher while the heart rate stays the same. So they describe the signal, not the health of a person.
 
 ## Limits
 
@@ -47,7 +51,7 @@ Made with Python 3.12.
 
 ```
 pip install -r requirements.txt
-jupyter notebook from_video_to_heart_rate.ipynb
+streamlit run app.py
 ```
 
 Four example recordings are included. For your own video: press lightly, hold still and record about one minute. 720p is enough, a 4K video takes longer to read than to record.
@@ -64,6 +68,7 @@ python open_data.py
 
 - `video.py`: video to colour signal
 - `ppg.py`: pulses, quality, heart rate (class `Recording`)
+- `app.py`: dashboard
 - `from_video_to_heart_rate.ipynb`: all steps with figures
 - `open_data.py`: comparison with the pulse oximeters
 
