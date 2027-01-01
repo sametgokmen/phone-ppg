@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.mp4
+*.mov
+data/oximetry/
+data/mths/
